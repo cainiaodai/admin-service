@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.demo.admin.mapper.GroupsMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="groupMap" type="org.demo.admin.entity.Groups">
+        <id property="id" column="id"/>
+        <result property="name" column="name" />
+        <result property="code" column="code" />
+        <result property="description" column="description" />
+        <result property="createdTime" column="created_at" />
+        <result property="updatedTime" column="updated_at" />
+    </resultMap>
+
+    <!-- 通过组名称判断用户组是否已存在 -->
+    <select id="existByGroupName" resultType="java.lang.Boolean">
+        SELECT EXISTS( SELECT 1 FROM `groups` WHERE name = #{groupName} )
+    </select>
+
+    <!-- 通过组 id 判断用户组是否已存在 -->
+    <select id="existByGroupId" resultType="java.lang.Boolean">
+        SELECT EXISTS( SELECT 1 FROM `groups` WHERE id = #{groupId} )
+    </select>
+
+    <!-- 创建用户组 -->
+    <insert id="createGroup">
+        INSERT INTO `groups`(name,description) VALUES (#{groupName},#{groupDesc})
+    </insert>
+
+    <!-- 通过 组id 删除指定用户组 -->
+    <delete id="deleteGroupByGroupId" >
+        DELETE FROM `groups` WHERE id=#{groupId};
+    </delete>
+
+    <!-- 修改用户组信息 -->
+    <update id="updateGroup" >
+        UPDATE `groups` SET name=#{groupName},description=#{groupDesc} WHERE id=#{groupId}
+    </update>
+
+    <!-- 通过用户名查询该用户所在的用户组 -->
+    <select id="queryGroupNameByUsername" resultType="java.lang.String" >
+        SELECT g.name
+        FROM users u
+        JOIN user_group_rel r ON r.user_id = u.id
+        JOIN `groups` g ON g.id = r.group_id
+        WHERE u.username = #{username} AND u.is_deleted=0
+    </select>
+
+
+    <!-- 通过 groupId 移除该用户的所有权限 -->
+    <update id="removePermissionByGroupid">
+        DELETE FROM group_permission_rel WHERE group_id=#{groupId}
+    </update>
+
+    <!-- 通过 groupId 给指定用户组添加权限 -->
+    <update id="addPermissionByGroupid" >
+        INSERT INTO group_permission_rel(group_id,permission_id) VALUES(#{groupId},#{permissionId})
+    </update>
+
+    <!-- 通过 组id 查询 用户组名称 -->
+    <select id="queryNameById" resultType="java.lang.String">
+        SELECT name FROM `groups` WHERE id=#{groupId}
+    </select>
+
+    <!-- 通过 组id 查询 组信息 -->
+    <select id="queryGroupById" resultMap="groupMap" >
+        SELECT * FROM `groups` WHERE id=#{groupId}
+    </select>
+
+</mapper>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <!-- settings 必须放在最前面 -->
+    <!--
+    <settings>
+        <setting name="logImpl" value="STDOUT_LOGGING"/>
+    </settings>
+    -->
+    <!-- 自定义类型管理 -->
+    <typeHandlers>
+        <typeHandler handler="org.demo.admin.enums.CustomTypeHandler.UserStatusTypeHandler" />
+        <typeHandler handler="org.demo.admin.enums.CustomTypeHandler.UserRoleTypeHandler" />
+        <typeHandler handler="org.demo.admin.enums.CustomTypeHandler.UserGenderTypeHandler" />
+        <typeHandler handler="org.demo.admin.enums.CustomTypeHandler.PermissionTypeHandler" />
+        <typeHandler handler="org.demo.admin.enums.CustomTypeHandler.BusinessLogFunctionModuleTypeHandler"/>
+        <typeHandler handler="org.demo.admin.enums.CustomTypeHandler.BusinessLogResourceTypeHandler" />
+        <typeHandler handler="org.demo.admin.enums.CustomTypeHandler.BusinessLogOperationTypeHandler" />
+        <typeHandler handler="org.demo.admin.enums.CustomTypeHandler.BusinessLogOperationResultTypeHandler"/>
+    </typeHandlers>
+
+    <!-- 环境配置：default 指定默认使用的环境 ID -->
+    <environments default="development">
+        <environment id="development">
+            <!-- 事务管理器：JDBC（手动提交）或 MANAGED（容器管理） -->
+            <transactionManager type="JDBC"/>
+
+            <!-- 数据源：POOLED 使用内置连接池 -->
+            <dataSource type="POOLED">
+                <property name="driver" value="com.mysql.cj.jdbc.Driver"/>
+                <property name="url" value="jdbc:mysql://127.0.0.1:3306/demo1?useSSL=false"/>
+                <property name="username" value="root"/>
+                <property name="password" value="Admin@19920710"/>
+            </dataSource>
+        </environment>
+    </environments>
+
+    <!-- 映射器 -->
+    <mappers>
+        <mapper resource="mapper/users-mapper.xml" />
+        <mapper resource="mapper/depts-mapper.xml" />
+        <mapper resource="mapper/userDeptRel-mapper.xml" />
+        <mapper resource="mapper/groups-mapper.xml" />
+        <mapper resource="mapper/userGroupRel-mapper.xml" />
+        <mapper resource="mapper/permission-mapper.xml" />
+        <mapper resource="mapper/globalSetting-mapper.xml" />
+        <mapper resource="mapper/businessLogResourceType-mapper.xml" />
+        <mapper resource="mapper/businessLogOperationType-mapper.xml" />
+        <mapper resource="mapper/businessLogs-mapper.xml"/>
+        <!-- list -->
+        <mapper resource="mapper/list/userList-mapper.xml"/>
+        <mapper resource="mapper/list/deptList-mapper.xml" />
+        <mapper resource="mapper/list/groupList-mapper.xml" />
+    </mappers>
+</configuration>

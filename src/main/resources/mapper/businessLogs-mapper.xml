@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.demo.admin.mapper.BusinessLogsMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BusinessLogsMap" type="org.demo.admin.entity.BusinessLogs">
+        <id property="id" column="id"/> <!-- 审计记录的唯一标识 -->
+        <result property="username" column="username" /> <!-- 用户名 -->
+        <result property="realName" column="real_name" /> <!-- 姓名 -->
+        <result property="functionModuleCode" column="function_module_code" /> <!-- 功能模块 -->
+        <result property="resourceTypeCode" column="resource_type_code" /> <!-- 资源类型，关联字典表 audit_resource_type -->
+        <result property="operationTypeCode" column="operation_type_code" /> <!-- 操作类型，关联字典表 audit_operation_type -->
+        <result property="operationDetail" column="operation_detail" /> <!-- 操作内容 -->
+        <result property="operationResult" column="operation_result" /> <!-- 操作结果，-失败 1-成功' -->
+        <result property="errorMessage" column="error_message" /> <!-- 失败时的错误描述 -->
+        <result property="operationTime" column="operation_at" /> <!-- 操作时间 -->
+    </resultMap>
+
+    <!-- 查询日志记录 -->
+    <select id="queryLogs" resultMap="BusinessLogsMap">
+        SELECT
+            id,
+            username,
+            real_name,
+            function_module_code,
+            resource_type_code,
+            operation_type_code,
+            operation_detail,
+            operation_result,
+            error_message,
+            operation_at
+        FROM logs
+        <where>
+            <if test=" requestData.userId != null ">
+                AND user_id = #{requestData.userId}
+            </if>
+            <if test=" requestData.resourceTypeCode != null ">
+                AND resource_type_code = #{requestData.resourceTypeCode}
+            </if>
+            <if test=" requestData.operationTypeCode != null ">
+                AND operation_type_code = #{requestData.operationTypeCode}
+            </if>
+            <if test=" requestData.startTime != null and requestData.endTime != null">
+                AND operation_at >= #{requestData.startTime} AND operation_at &lt;= #{requestData.endTime}
+            </if>
+        </where>
+    </select>
+
+    <!-- 创建日志记录，对应于 businessLogs 表 -->
+    <insert id="createLog">
+        INSERT INTO logs(user_id,username,real_name,function_module_code,resource_type_code,operation_type_code,operation_detail,operation_result,error_message)
+        VALUES
+        (#{businessLogs.userId},#{businessLogs.username},#{businessLogs.realName},#{businessLogs.functionModuleCode},#{businessLogs.resourceTypeCode},#{businessLogs.operationTypeCode},#{businessLogs.operationDetail},#{businessLogs.operationResult},#{businessLogs.errorMessage})
+    </insert>
+</mapper>

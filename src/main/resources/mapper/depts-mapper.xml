@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.demo.admin.mapper.DeptsMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="deptMap" type="org.demo.admin.entity.Depts">
+        <id property="id" column="id"/>
+        <result property="name" column="name" />
+        <result property="description" column="description" />
+        <result property="parentId" column="parent_id" />
+        <result property="path" column="path" />
+        <result property="level" column="level" />
+        <result property="sortOrder" column="sort_order" />
+        <result property="createdTime" column="created_at" />
+        <result property="updatedTime" column="updated_at" />
+    </resultMap>
+
+    <!-- 创建部门 -->
+    <insert id="create" parameterType="org.demo.admin.entity.Depts" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO depts(name,description,parent_id,level,sort_order)
+        VALUES
+        (#{name},#{description},#{parentId},#{level},#{sortOrder});
+    </insert>
+
+    <!-- 通过 deptId 查询部门信息 -->
+    <select id="queryDeptByDeptId" resultMap="deptMap">
+        SELECT * FROM depts WHERE id=#{deptId}
+    </select>
+
+    <!-- 通过 parentId 与 deptName 查询指定部门的 id -->
+    <select id="queryDeptidByParentIdAndDeptName" resultType="java.lang.Long">
+        SELECT id FROM depts WHERE parent_id=#{parentId} AND name=#{deptName}
+    </select>
+
+    <!-- 通过 parentId 查询指定部门下，下一个同层级排序序号。-->
+    <select id="queryNextSortOrder" resultType="java.lang.Long">
+        SELECT COALESCE(MAX(sort_order), 0) + 1
+        FROM depts
+        WHERE parent_id = #{parentId}
+    </select>
+
+    <!-- 更新指定部门 path -->
+    <update id="updatePathByDeptId" >
+        UPDATE depts SET path=#{newPath} WHERE id=#{deptId}
+    </update>
+
+    <!-- 删除部门 -->
+    <delete id="delete">
+        DELETE FROM depts WHERE id=#{deptId}
+    </delete>
+
+    <!-- 通过 deptId 更新 name 和 description -->
+    <update id="updateNameAndDescriptionByDeptId" >
+        UPDATE depts SET name=#{newName},description=#{newDesc} WHERE id=#{deptId}
+    </update>
+
+
+    <!-- 通过 deptId 判断指定部门是否存在 -->
+    <select id="existByDeptId" resultType="java.lang.Boolean">
+        SELECT EXISTS( SELECT 1 FROM `depts` WHERE id = #{deptId} )
+    </select>
+
+    <!-- 通过 userId 查询该用户所在的部门名称 -->
+    <select id="queryDeptNameByUserId" resultType="java.lang.String" >
+        SELECT d.name AS dept_name
+        FROM users u
+        JOIN user_dept_rel r ON r.user_id = u.id
+        JOIN depts d       ON d.id = r.dept_id
+        WHERE u.id = #{userId}  AND u.is_deleted=0
+    </select>
+
+    <!-- 通过deptId 查询 deptName -->
+    <select id="queryDeptNameByDeptId" resultType="java.lang.String">
+        SELECT name FROM depts WHERE id=#{deptId}
+    </select>
+
+    <!-- 通过 deptId 判断指定部门是否还有子部门 -->
+    <select id="hasChildren" resultType="java.lang.Boolean" >
+        SELECT EXISTS(
+        SELECT 1 FROM depts WHERE parent_id = #{deptId}
+        ) AS has_children
+    </select>
+
+    <!-- 通过 deptId 判断部门是否还有成员 -->
+    <select id="hasMembers" resultType="java.lang.Boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM user_dept_rel WHERE dept_id = #{deptId}
+        )
+    </select>
+
+    <!-- 判断指定部门的同层级是否有和新部门名称相同的部门 -->
+    <select id="hasSiblingDeptWithName" resultType="java.lang.Boolean">
+        SELECT EXISTS(
+        SELECT 1
+        FROM depts
+        WHERE parent_id = (SELECT parent_id FROM depts WHERE id = #{deptId})
+        AND name = #{newDeptName}
+        AND id != #{deptId}
+        ) AS name_exists
+    </select>
+</mapper>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.demo.admin.mapper.PermissionMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="permissionMap" type="org.demo.admin.entity.Permissions">
+        <id property="id" column="id"/>
+        <result property="name" column="name" />
+        <result property="description" column="description" />
+        <result property="code" column="code" />
+        <result property="type" column="type" />
+        <result property="parentId" column="parent_id" />
+        <result property="level" column="level" />
+        <result property="sortOrder" column="sort_order" />
+        <result property="createdTime" column="created_at" />
+        <result property="updatedTime" column="updated_at" />
+    </resultMap>
+
+    <!-- 通过 username 查询该用户的RBAC权限编码 -->
+    <select id="queryCodeByUsername"  resultType="java.lang.String">
+        SELECT
+            p.code
+        FROM users u
+        JOIN user_permission_rel r ON r.user_id = u.id
+        JOIN permissions p           ON p.id = r.permission_id
+        WHERE u.username = #{username} AND u.is_deleted=0
+        ORDER BY p.level, p.sort_order;
+    </select>
+
+    <!-- 通过 groupname 查询该用户的RBAC权限编码 -->
+    <select id="queryCodeByGroupname"  resultType="java.lang.String">
+        SELECT
+            p.code
+        FROM `groups` g
+        JOIN group_permission_rel r ON r.group_id = g.id
+        JOIN permissions p ON p.id = r.permission_id
+        WHERE g.name = #{groupname}
+    </select>
+
+    <!-- 通过 userId 查询该用户的RBAC权限编码 -->
+    <select id="queryCodeByUserId"  resultType="java.lang.String">
+        SELECT
+        p.code
+        FROM users u
+        JOIN user_permission_rel r ON r.user_id = u.id
+        JOIN permissions p           ON p.id = r.permission_id
+        WHERE u.id = #{userId} AND u.is_deleted=0
+        ORDER BY p.level, p.sort_order;
+    </select>
+
+    <!-- 通过 groupId 查询该用户的RBAC权限编码 -->
+    <select id="queryCodeByGroupId"  resultType="java.lang.String">
+        SELECT
+        p.code
+        FROM `groups` g
+        JOIN group_permission_rel r ON r.group_id = g.id
+        JOIN permissions p ON p.id = r.permission_id
+        WHERE g.id = #{groupId}
+    </select>
+
+    <!-- 通过 用户组 名查询该用户组是否有权限 -->
+    <select id="existByGroupname" resultType="java.lang.Boolean" >
+        SELECT EXISTS(
+        SELECT 1
+        FROM `groups` g
+        JOIN group_permission_rel r ON r.group_id = g.id
+        JOIN permissions p ON p.id = r.permission_id
+        WHERE g.name = #{groupname}
+        ) AS has_permission
+    </select>
+
+    <!-- 通过 用户名 查询该用户是否有权限 -->
+    <select id="existByUsername" resultType="java.lang.Boolean">
+        SELECT EXISTS(
+        SELECT 1
+        FROM users u
+        JOIN user_permission_rel r ON r.user_id = u.id
+        JOIN permissions p ON p.id = r.permission_id
+        WHERE u.username = #{username} AND u.is_deleted=0
+        ) AS has_permission
+    </select>
+    <!-- 查询 所有 权限列表 -->
+    <select id="queryPermissionsList" resultMap="permissionMap">
+        SELECT * FROM permissions
+    </select>
+
+    <!-- 通过权限id查询权限名称 -->
+    <select id="queryNameById" resultType="java.lang.String">
+        SELECT name FROM permissions WHERE id=#{permissionId}
+    </select>
+</mapper>

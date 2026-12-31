@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
+         version="6.1">
+    <!-- ========================================== 拦截器 ========================================== -->
+    <!-- CORS 过滤器 -->
+    <filter>
+        <filter-name>globalCORSFilter</filter-name>
+        <filter-class>org.demo.admin.filter.GlobalCorsFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>globalCORSFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+    <!-- 全局白名单 -->
+    <filter>
+        <filter-name>globalWhiteList</filter-name>
+        <filter-class>org.demo.admin.filter.GlobalWhiteList</filter-class>
+        <init-param>
+            <param-name>whiteList</param-name>
+            <param-value>
+                /api/v1/auth/login,
+                /api/v1/auth/logout,
+                /api/v1/auth/rbac,
+                /api/v1/user/create,
+                /api/v1/user/delete,
+                /api/v1/user/disable,
+                /api/v1/user/enable,
+                /api/v1/user/briefList,
+                /api/v1/user/briefListAll,
+                /api/v1/user/detail/query,
+                /api/v1/user/list,
+                /api/v1/user/permission/query,
+                /api/v1/user/password/reset,
+                /api/v1/onlineUsers/query,
+                /api/v1/onlineUsers/kick,
+                /api/v1/user/unlock,
+                /api/v1/user/detail/update,
+                /api/v1/user/permission/update,
+                /api/v1/dept/create,
+                /api/v1/dept/delete,
+                /api/v1/dept/tree,
+                /api/v1/dept/update,
+                /api/v1/group/member/add,
+                /api/v1/group/create,
+                /api/v1/group/delete,
+                /api/v1/group/list,
+                /api/v1/group/member/insideList,
+                /api/v1/group/member/outsideList,
+                /api/v1/group/member/remove,
+                /api/v1/group/update,
+                /api/v1/group/permission/query,
+                /api/v1/group/permission/update,
+                /api/v1/logs/query,
+                /api/v1/log/operationType/query,
+                /api/v1/log/resourceType/query,
+                /api/v1/permission/list,
+                /api/v1/system/globalSetting/query,
+                /api/v1/system/passwordPolicy/query,
+                /api/v1/system/globalSetting/update
+            </param-value>
+        </init-param>
+    </filter>
+    <filter-mapping>
+        <filter-name>globalWhiteList</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+    <!-- 全局默认设置 -->
+    <filter>
+        <filter-name>globalDefaultSet</filter-name>
+        <filter-class>org.demo.admin.filter.GlobalDefaultSet</filter-class>
+        <!-- 设置默认字符编码 -->
+        <init-param>
+            <param-name>encoding</param-name>
+            <param-value>UTF-8</param-value>
+        </init-param>
+        <!-- 设置默认响应类型 -->
+        <init-param>
+            <param-name>contentType</param-name>
+            <param-value>text/html;charset=UTF-8</param-value>
+        </init-param>
+    </filter>
+    <filter-mapping>
+        <filter-name>globalDefaultSet</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+    <!-- 全局身份认证 -->
+    <filter>
+        <filter-name>globalIdentityAuthentication</filter-name>
+        <filter-class>org.demo.admin.filter.GlobalIdentityAuthentication</filter-class>
+        <!-- 该参数设置的url用于走用户名密码认证，不走 session 认证 -->
+        <init-param>
+            <param-name>passwordAuthentication</param-name>
+            <param-value>/api/v1/auth/login</param-value>
+        </init-param>
+    </filter>
+    <filter-mapping>
+        <filter-name>globalIdentityAuthentication</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+    <!-- ========================================== 监听器 ========================================== -->
+    <!-- 该监听器用于全局初始化操作 -->
+    <listener>
+        <listener-class>org.demo.admin.listener.GlobalInit</listener-class>
+    </listener>
+    <!-- 该监听器用于处理 Session 操作 -->
+    <listener>
+        <listener-class>org.demo.admin.listener.SessionListener</listener-class>
+    </listener>
+</web-app>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.demo.admin.mapper.GlobalSettingMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="globalSettingMap" type="org.demo.admin.entity.GlobalSetting">
+        <id property="id" column="id"/> <!-- 主键（固定值 1，全局仅一条数据） -->
+        <result property="expirationDays" column="expiration_days" /> <!-- 密码有效期（天），到期后强制修改密码 -->
+        <result property="historyReuseCount" column="history_reuse_count" /> <!-- 历史密码禁止重复次数（0 表示不限制） -->
+        <result property="maxLoginAttempts" column="max_login_attempts" /> <!-- 连续登录失败锁定次数 -->
+        <result property="lockoutDurationMin" column="lockout_duration_min" /> <!-- 账户锁定时长（分钟，0 表示永久锁定） -->
+        <result property="sessionTimeoutMin" column="session_timeout_min" /> <!-- 会话超时时间（分钟） -->
+        <result property="passwordRegex" column="password_regex" /> <!-- 密码复杂度正则表达式 -->
+        <result property="createTime" column="create_at" /> <!-- 创建时间 -->
+        <result property="updateTime" column="update_at" /> <!-- 更新时间 -->
+    </resultMap>
+
+    <!-- 查询全局策略 -->
+    <select id="queryGlobalSetting" resultMap="globalSettingMap">
+        SELECT * FROM global_setting
+    </select>
+
+    <!-- 更新全局策略 -->
+    <update id="updateGlobalSetting" parameterType="org.demo.admin.dto.GlobalSettingDTO">
+        UPDATE global_setting SET
+        expiration_days = #{expirationDays},
+        history_reuse_count = #{historyReuseCount},
+        max_login_attempts = #{maxLoginAttempts},
+        lockout_duration_min = #{lockoutDurationMin},
+        session_timeout_min = #{sessionTimeoutMin},
+        password_regex = #{passwordRegex}
+        WHERE id=1
+    </update>
+
+    <!-- 查询密码策略 -->
+    <select id="queryPasswordPolicy" resultType="java.lang.String" >
+        SELECT password_regex FROM global_setting
+    </select>
+
+</mapper>

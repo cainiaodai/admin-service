@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.demo.admin.mapper.BusinessLogOperationTypeMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="auditOperationTypeMap" type="org.demo.admin.entity.BusinessLogOperationType">
+        <id property="code" column="code"/> <!-- 编码，全局唯一 -->
+        <result property="parentId" column="parent_id" /> <!-- 所属资源类型，关联 audit_resource_type.code -->
+        <result property="name" column="name" /> <!-- 操作类型（二级分类） -->
+    </resultMap>
+
+    <select id="queryAll" resultMap="auditOperationTypeMap">
+        SELECT * FROM log_operation_type
+    </select>
+</mapper>
